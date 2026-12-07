@@ -5,11 +5,19 @@ public class golfBall_behaviour : MonoBehaviour
 
     private Rigidbody2D rb;
 
-    //vectors and transform for ball aiming
+    //enum for state machine
+    enum State
+    {
+        MOVING,   //ball is moving through
+        GREEN,    //ball is still on green
+        NOT_GREEN //bal is still on something that isn't the green
+    }
+
+    State currentState = State.MOVING;
+
+    //following variables for movement
     private Vector2 initAim, finalAim, realAim;
-    //mouse positon
     private Vector3 mousePos;
-    //multiplier for the force added to the ball
     public float forceMult;
 
 
@@ -20,22 +28,45 @@ public class golfBall_behaviour : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetMouseButtonUp(0))
+        //state for when ball is moving, the handling for the GREEN & NOT_GREEN cases are in serperate function
+        switch (currentState)
         {
-            transform.localEulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, 0.0f) ;
-            mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-            finalAim = new Vector2(mousePos.x, mousePos.y);
-            realAim = (initAim - finalAim);
-            Debug.Log(finalAim);
-            Debug.Log(realAim);
-            rb.AddForce(realAim * forceMult);
+            case State.NOT_GREEN:
+
+                if (Input.GetMouseButtonDown(0)) {
+                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                    initAim = new Vector2(mousePos.x, mousePos.y);
+                }
+
+                else if (Input.GetMouseButtonUp(0)) {
+                    transform.localEulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, 0.0f);
+                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                    finalAim = new Vector2(mousePos.x, mousePos.y);
+                    realAim = (initAim - finalAim);
+                    rb.AddForce(realAim * forceMult);
+                    currentState = State.MOVING;
+                }
+            break;
+
         }
     }
 
-    private void OnMouseDown()
+    private void OnCollisionStay2D(Collision2D collision)
     {
-        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-        initAim = new Vector2(mousePos.x, mousePos.y);
-        Debug.Log(initAim);
+        PhysicsMaterial2D mat = collision.collider.sharedMaterial;
+
+        if (rb.linearVelocity == Vector2.zero)
+        {
+           if (mat.name != "Green")
+            {
+                currentState = State.NOT_GREEN;
+            }
+           else
+            {
+                currentState = State.GREEN;
+            }
+
+        }
     }
+
 }

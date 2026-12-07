@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 2839182091608285382}
   m_Layer: 0
   m_Name: golfBall
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -170,3 +170,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31acc11fb362f2e4c9c692948d33fce2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::golfBall_behaviour
+  forceMult: 10
