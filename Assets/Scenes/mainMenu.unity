@@ -155,8 +155,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 388.3, y: -398}
-  m_SizeDelta: {x: -1367.4465, y: -949.0186}
+  m_AnchoredPosition: {x: 457, y: -378}
+  m_SizeDelta: {x: -1358.7, y: -949.0186}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &170168077
 MonoBehaviour:
@@ -276,8 +276,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 527, y: -246.10931}
-  m_SizeDelta: {x: -1648.658, y: -949.0186}
+  m_AnchoredPosition: {x: 457, y: -209}
+  m_SizeDelta: {x: -1358.7, y: -960.1334}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &434290934
 MonoBehaviour:

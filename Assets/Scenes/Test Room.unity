@@ -710,7 +710,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 6200000, guid: 5b68371351fbd3b4f8137c0d1ad1cd8e, type: 2}
+  m_Material: {fileID: 6200000, guid: 1451c18da59a6d44bbd53fcb53509747, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -937,7 +937,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 6200000, guid: 5b68371351fbd3b4f8137c0d1ad1cd8e, type: 2}
+  m_Material: {fileID: 6200000, guid: ba76ef0ec8bac1049ae4fc2157aafafb, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

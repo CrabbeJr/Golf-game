@@ -7,8 +7,8 @@ public class Camera_behaviour : MonoBehaviour
     //variables from video
     private float zoom;
     private float zoomMult = 1f;
-    private float minZoom = 3f;
-    private float maxZoom = 5f;
+    private float minZoom = 4f;
+    private float maxZoom = 6f;
     private float velocity = 0f;
     private float smoothTime = 0.5f;
 
@@ -30,7 +30,7 @@ public class Camera_behaviour : MonoBehaviour
         zoom = playerRb.linearVelocity.magnitude * zoomMult;
         zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, smoothTime);
-
-        cam.transform.position = new Vector3 (playerPos.position.x, playerPos.position.y, -10);
+                                                     //added 1 to y just to offset the camera a little
+        cam.transform.position = new Vector3 (playerPos.position.x, playerPos.position.y + 1, -10);
     }
 }
