@@ -27,7 +27,7 @@ public class Camera_behaviour : MonoBehaviour
     }
     private void Update()
     {
-        zoom = playerRb.linearVelocity.magnitude * zoomMult;
+        zoom = Mathf.Abs(playerRb.linearVelocity.x) * zoomMult;
         zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, smoothTime);
                                                      //added 1 to y just to offset the camera a little
