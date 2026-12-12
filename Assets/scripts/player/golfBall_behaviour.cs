@@ -1,4 +1,8 @@
+
 using UnityEngine;
+using System.Collections.Generic;
+using System.Reflection.Emit;
+
 
 public class golfBall_behaviour : MonoBehaviour
 {
@@ -6,29 +10,43 @@ public class golfBall_behaviour : MonoBehaviour
     private Rigidbody2D rb;
 
     //enum for state machine
-    enum State
+    private enum State
     {
         MOVING,   //ball is moving through
         GREEN,    //ball is still on green
         STICKY,   //ball is on a sticky surface
         DEFAULT   //bal is still on something that isn't already mentioned
-
     }
 
-    State currentState = State.MOVING;
+    private State currentState = State.MOVING;
+
 
     //following variables for movement
     private Vector2 initAim, finalAim, realAim;
     private Vector3 mousePos;
     public float forceMult;
+    bool initAimGot = false;
 
     //variables for the position of the ball upon hitting a sticky surface.
     private Vector2 prevPos = Vector2.zero;
 
 
-    private void Start()
+    //instantiating variable for ball trajectory - got from https://www.youtube.com/watch?v=2mim059mqgw&t=196s
+    private float timeStep = 0.02f;
+    private int maxCalculationSteps = 120;
+    [Range(0.01f, 1.0f)]
+    private float tolerance;
+
+    LineRenderer lineRenderer;
+
+   RaycastHit hit;
+   readonly List<Vector3> points = new(); 
+    
+
+    private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();        
+        rb = GetComponent<Rigidbody2D>();     
+        lineRenderer = GetComponent<LineRenderer>();   
     }
 
     private void Update()
@@ -38,17 +56,26 @@ public class golfBall_behaviour : MonoBehaviour
         {
             case State.DEFAULT:
 
-                if (Input.GetMouseButtonDown(0)) {
+                if (Input.GetMouseButtonDown(0) && !(initAimGot)) 
+                {
                     mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
                     initAim = new Vector2(mousePos.x, mousePos.y);
+                    initAimGot = true;
                 }
 
-                else if (Input.GetMouseButtonUp(0)) {
-                    transform.localEulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, 0.0f);
+                else if (Input.GetMouseButton(0))
+                {
                     mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
                     finalAim = new Vector2(mousePos.x, mousePos.y);
                     realAim = (initAim - finalAim);
-                    rb.AddForce(realAim * forceMult);
+                    showTrajectory(realAim*forceMult);
+                }
+
+                else if (Input.GetMouseButtonUp(0))
+                {
+                    lineRenderer.positionCount = 0;
+                    initAimGot = false;
+                    rb.linearVelocity = (realAim * forceMult);
                     currentState = State.MOVING;
                 }
             break;
@@ -126,6 +153,40 @@ public class golfBall_behaviour : MonoBehaviour
             }
 
         }
+    }
+
+    //again, following code from https://www.youtube.com/watch?v=2mim059mqgw&t=196s
+    private void showTrajectory(Vector2 velocity)
+    {
+        
+        Vector3 position = transform.position;
+        points.Clear();
+        points.Add(position);
+        
+        while (true)
+        {
+            bool collision;
+            (position, collision) = getNextPosition(position, velocity);
+            points.Add(position);
+            if (collision || points.Count >= maxCalculationSteps)
+            {
+                break;
+            }
+            velocity += Physics2D.gravity * timeStep;
+        }
+
+        lineRenderer.positionCount = points.Count;
+        lineRenderer.SetPositions(points.ToArray());
+        lineRenderer.Simplify(tolerance);
+    }
+
+    private (Vector2, bool) getNextPosition( Vector2 currentPoint, Vector2 velocity)
+    {
+        if (Physics.Raycast(currentPoint, velocity, out hit, velocity.magnitude * timeStep))
+        {
+            return (hit.point, true);
+        }
+        return (currentPoint + velocity * timeStep, false);
     }
 
 }
