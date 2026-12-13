@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using UnityEngine.UIElements;
 
 
 public class golfBall_behaviour : MonoBehaviour
@@ -33,7 +34,7 @@ public class golfBall_behaviour : MonoBehaviour
 
     //instantiating variable for ball trajectory - got from https://www.youtube.com/watch?v=2mim059mqgw&t=196s
     private float timeStep = 0.02f;
-    private int maxCalculationSteps = 120;
+    private int maxCalculationSteps = 45;
     [Range(0.01f, 1.0f)]
     private float tolerance;
 
@@ -49,6 +50,69 @@ public class golfBall_behaviour : MonoBehaviour
         lineRenderer = GetComponent<LineRenderer>();   
     }
 
+    private void shootBall(ref State currentState)
+    {
+        if (currentState == State.DEFAULT || currentState == State.STICKY) {
+
+            if (currentState == State.STICKY)
+            {
+                transform.position = prevPos;
+                rb.linearVelocity = Vector2.zero;
+            }
+
+            if (Input.GetMouseButtonDown(0) && !(initAimGot)) 
+                    {
+                        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                        initAim = new Vector2(mousePos.x, mousePos.y);
+                        initAimGot = true;
+                    }
+
+                    else if (Input.GetMouseButton(0))
+                    {
+                        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                        finalAim = new Vector2(mousePos.x, mousePos.y);
+                        realAim = (initAim - finalAim);
+                        realAim = new Vector2(Mathf.Clamp(realAim.x, -1.2f, 1.2f), Mathf.Clamp(realAim.y, -0.6f, 1.6f));
+                        showTrajectory(realAim*forceMult);
+                    }
+
+                    else if (Input.GetMouseButtonUp(0))
+                    {
+                        lineRenderer.positionCount = 0;
+                        initAimGot = false;
+                        rb.linearVelocity = (realAim * forceMult);
+                        currentState = State.MOVING;
+                    }
+            }
+
+            else 
+            {
+               if (Input.GetMouseButtonDown(0) && !(initAimGot)) 
+                    {
+                        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                        initAim = new Vector2(mousePos.x, mousePos.y);
+                        initAimGot = true;
+                    }
+
+                    else if (Input.GetMouseButton(0))
+                    {
+                        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
+                        finalAim = new Vector2(mousePos.x, mousePos.y);
+                        realAim = (initAim - finalAim);
+                        realAim = new Vector2(Mathf.Clamp(realAim.x, -1.2f, 1.2f), 0);
+                        showTrajectory(realAim*forceMult);
+                    }
+
+                    else if (Input.GetMouseButtonUp(0))
+                    {
+                        lineRenderer.positionCount = 0;
+                        initAimGot = false;
+                        rb.linearVelocity = (realAim * forceMult);
+                        currentState = State.MOVING;
+                    }
+            }
+    }
+
     private void Update()
     {
         //state for when ball is moving, the handling for the GREEN & DEFAULT cases are in serperate function
@@ -56,69 +120,17 @@ public class golfBall_behaviour : MonoBehaviour
         {
             case State.DEFAULT:
 
-                if (Input.GetMouseButtonDown(0) && !(initAimGot)) 
-                {
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    initAim = new Vector2(mousePos.x, mousePos.y);
-                    initAimGot = true;
-                }
-
-                else if (Input.GetMouseButton(0))
-                {
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    finalAim = new Vector2(mousePos.x, mousePos.y);
-                    realAim = (initAim - finalAim);
-                    showTrajectory(realAim*forceMult);
-                }
-
-                else if (Input.GetMouseButtonUp(0))
-                {
-                    lineRenderer.positionCount = 0;
-                    initAimGot = false;
-                    rb.linearVelocity = (realAim * forceMult);
-                    currentState = State.MOVING;
-                }
+                shootBall(ref currentState);
             break;
 
             case State.STICKY:
 
-                transform.position = prevPos;
-                rb.linearVelocity = Vector2.zero;
-
-                if (Input.GetMouseButtonDown(0))
-                {
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    initAim = new Vector2(mousePos.x, mousePos.y);
-                }
-
-                else if (Input.GetMouseButtonUp(0))
-                {
-                    transform.localEulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, 0.0f);
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    finalAim = new Vector2(mousePos.x, mousePos.y);
-                    realAim = (initAim - finalAim);
-                    rb.AddForce(realAim * forceMult);
-                    currentState = State.MOVING;
-                }
+                shootBall(ref currentState);
             break;
 
             case State.GREEN:
 
-                if (Input.GetMouseButtonDown(0))
-                {
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    initAim = new Vector2(mousePos.x, mousePos.y);
-                }
-
-                else if (Input.GetMouseButtonUp(0))
-                {
-                    transform.localEulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, 0.0f);
-                    mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0));
-                    finalAim = new Vector2(mousePos.x, mousePos.y);
-                    realAim = (initAim - finalAim);
-                    rb.AddForce(new Vector2(realAim.x * forceMult,0));
-                    currentState = State.MOVING;
-                }
+                shootBall(ref currentState);
              break;
 
 

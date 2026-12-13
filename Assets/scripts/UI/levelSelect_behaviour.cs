@@ -5,8 +5,6 @@ using UnityEngine.SceneManagement;
 public class levelSelect_behaviour : MonoBehaviour
 {
 
-    private int numLevels = 8;
-
     public void back()
     {
         SceneManager.LoadScene("MainMenu");
