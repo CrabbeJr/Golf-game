@@ -172,6 +172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::golfBall_behaviour
   forceMult: 10
+  levelComplete: {fileID: 4197341859033480378, guid: c6d6589d0b2cb8343a3d4bace8c18e2e, type: 3}
 --- !u!120 &899593394937633550
 LineRenderer:
   serializedVersion: 3
