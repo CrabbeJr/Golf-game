@@ -4,6 +4,14 @@ using UnityEngine.SceneManagement;
 
 public class levelComplete_behaviour : MonoBehaviour
 {
+
+    public static bool levelComplete = false;
+
+    private void Awake()
+    {
+        gameObject.SetActive(false);
+    }
+
     public void nextLevel()
     {
         int nextLevelNum = (int)(SceneManager.GetActiveScene().name[1]) + 1;

@@ -47,9 +47,6 @@ public class golfBall_behaviour : MonoBehaviour
    readonly List<Vector3> points = new(); 
 
 
-   //gameobjects refrence within later code
-    [SerializeField] private GameObject levelComplete;
-
     private void Awake()
     {
         //getting the ball's rigidbody and its line renderer.
@@ -130,9 +127,9 @@ public class golfBall_behaviour : MonoBehaviour
 
     private void Update()
     {
-        //runs shootball function. I did originally have a switch case, but I realised I'd accidentaly made another state machine
-        //within the "shootBall()" function so I only need the one.
-        shootBall(ref currentState);
+        if (!(levelComplete_behaviour.levelComplete)) {
+            shootBall(ref currentState);
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
